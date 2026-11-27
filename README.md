@@ -1,16 +1,20 @@
-## Hi there 👋
+<div align="center">
 
-<!--
-**jasval/jasval** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<img src="assets/scene-1-intro.svg" width="800" alt="Hi, I'm Jasval. iOS engineer, Swift. Press start below.">
 
-Here are some ideas to get you started:
+<details>
+<summary><b>▶ PRESS START</b></summary>
+<br>
+<img src="assets/scene-2-motorway.svg" width="800" alt="Daytime: traffic on a motorway. By day: working at Motorway.">
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<details>
+<summary><b>▶ NEXT: NIGHTFALL</b></summary>
+<br>
+<img src="assets/scene-3-altiplane.svg" width="800" alt="Night on the altiplano: a building going up under the stars. By night: building Altiplane.">
+
+</details>
+</details>
+
+</div>
+
+<!-- Scenes are generated: edit scripts/build_scenes.py, then run `python3 scripts/build_scenes.py`. -->
