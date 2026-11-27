@@ -5,7 +5,7 @@ Each scene is drawn on a small logical grid (W x H "pixels"), then emitted as
 an SVG whose viewBox is that grid, so every tile is an integer-aligned <rect>.
 Animation is pure CSS inside the SVG: GitHub serves README images through
 <img>, which plays CSS animations but runs no scripts and receives no clicks.
-The click-to-advance part lives in README.md as nested <details> elements.
+README.md shows the two scenes side by side: day on the left, night on the right.
 
 Run:  python3 scripts/build_scenes.py   (writes assets/scene-*.svg)
 """
@@ -17,8 +17,6 @@ from collections import defaultdict
 from pathlib import Path
 
 # ---- content you will probably want to edit --------------------------------
-NAME = "JASVAL"
-TAGLINE = "IOS ENGINEER - SWIFT"
 DAY_CAPTION = "BY DAY: WORKING AT MOTORWAY"
 NIGHT_CAPTION = "BY NIGHT: BUILDING ALTIPLANE"
 # -----------------------------------------------------------------------------
@@ -132,9 +130,8 @@ class Canvas:
             attrs = (f' class="{cls}"' if cls else "") + (f' style="{style}"' if style else "")
             body.append(f"<g{attrs}>{self._rects(px)}</g>")
         css = "".join(self.css) + (
-            # Respect reduced-motion users: stop everything, and make sure
-            # elements that only appear via animation are visible.
-            "@media (prefers-reduced-motion:reduce){*{animation:none!important}.ty,.late{opacity:1!important}}"
+            # Respect reduced-motion users: stop everything.
+            "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
         )
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
@@ -162,48 +159,6 @@ def caption(c: Canvas, s, fg="#e6edf3", bg="#0d1117", y0=53):
     strip = c.layer()
     c.rect(strip, 0, y0, W, H - y0, bg)
     c.text(s, (W - c.text_width(s)) // 2, y0 + 1, fg, px=strip)
-
-
-# ----------------------------------------------------------------------------
-def scene_intro() -> str:
-    c = Canvas()
-    c.css.append(
-        ".ty{opacity:0;animation:on .01s steps(1,end) forwards}"
-        "@keyframes on{to{opacity:1}}"
-        ".blink{animation:blink 1s steps(1,end) infinite}"
-        "@keyframes blink{50%{opacity:0}}"
-        # Hidden until its delay, then blinks. One animation with explicit
-        # keyframes: two animations on the same property would not combine.
-        ".late{opacity:0;animation:pulse 1.2s steps(1,end) infinite}"
-        "@keyframes pulse{0%{opacity:1}50%{opacity:0}}"
-    )
-    bg = c.layer()
-    c.rect(bg, 0, 0, W, H, "#0d1117")
-    for y in range(0, H, 3):  # faint CRT scanlines
-        c.rect(bg, 0, y, W, 1, "#111821")
-    frame = c.layer()
-    for x in range(W):
-        frame[(x, 0)] = frame[(x, H - 1)] = "#30363d"
-    for y in range(H):
-        frame[(0, y)] = frame[(W - 1, y)] = "#30363d"
-
-    line1 = f"HI, I'M {NAME}"
-    x1 = (W - c.text_width(line1, 2)) // 2
-    step = 0.09
-    c.text(line1, x1, 12, "#7ee787", scale=2, per_glyph_cls="ty", delay0=0.4, step=step)
-    t_end = 0.4 + len(line1) * step
-
-    cur = c.layer("blink")
-    c.rect(cur, x1 + c.text_width(line1, 2) + 3, 12, 4, 10, "#7ee787")
-
-    c.text(TAGLINE, (W - c.text_width(TAGLINE)) // 2, 30, "#8b949e",
-           per_glyph_cls="ty", delay0=t_end + 0.3, step=0.03)
-
-    prompt = "> PRESS START BELOW <"
-    px_x = (W - c.text_width(prompt)) // 2
-    start = c.layer("late", f"animation-delay:{t_end + 1.4:.2f}s")
-    c.text(prompt, px_x, 45, "#f0c674", px=start)
-    return c.svg(f"Hi, I'm {NAME}. Press start below.")
 
 
 # ----------------------------------------------------------------------------
@@ -401,8 +356,7 @@ def scene_altiplane() -> str:
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    for name, fn in [("scene-1-intro", scene_intro), ("scene-2-motorway", scene_motorway),
-                     ("scene-3-altiplane", scene_altiplane)]:
+    for name, fn in [("scene-motorway", scene_motorway), ("scene-altiplane", scene_altiplane)]:
         path = OUT / f"{name}.svg"
         path.write_text(fn())
         print(f"{path.relative_to(OUT.parent)}  {path.stat().st_size / 1024:.1f} KB")
